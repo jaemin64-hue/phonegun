@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>폰 총싸움</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:manipulation}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px;text-align:center}
+.screen.on{display:flex}
+#menu{background:radial-gradient(circle at 50% 30%,#1d2b3a,#05070a 70%)}
+h1{font-size:40px;letter-spacing:2px}
+h1 span{color:#ff3b3b}
+.sub{color:#9fb0c2;font-size:14px;line-height:1.5}
+button{font:inherit;border:0;border-radius:14px;padding:16px 22px;font-size:18px;font-weight:700;color:#fff;background:#2b6cff;width:100%;max-width:320px}
+button.gray{background:#2a3340}
+button.red{background:#ff3b3b}
+input{font:inherit;font-size:28px;text-align:center;letter-spacing:8px;width:100%;max-width:320px;padding:12px;border-radius:14px;border:2px solid #2a3340;background:#0d1218;color:#fff}
+.code{font-size:56px;font-weight:800;letter-spacing:10px;color:#ffd84a}
+#msg{color:#ffd84a;font-size:15px;min-height:20px}
+#game{display:none;position:fixed;inset:0}
+#game.on{display:block}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#flash{position:absolute;inset:0;background:rgba(255,0,0,.45);opacity:0;transition:opacity .25s;pointer-events:none}
+#muzzle{position:absolute;inset:0;background:rgba(255,240,200,.25);opacity:0;pointer-events:none}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(#000a,#0000);pointer-events:none}
+.hp{font-size:13px;color:#cfd8e3}
+.hearts{font-size:22px;letter-spacing:2px;margin-top:2px}
+.enemy{text-align:right}
+#status{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:30px;font-weight:800;text-shadow:0 2px 8px #000;pointer-events:none}
+#spotted{position:absolute;left:0;right:0;top:calc(50% + 70px);text-align:center;font-size:20px;font-weight:800;color:#ff3b3b;text-shadow:0 2px 6px #000;opacity:0;pointer-events:none}
+#hitmark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;font-weight:900;color:#ffd84a;opacity:0;pointer-events:none;margin-top:-70px;text-shadow:0 2px 6px #000}
+#bottom{position:absolute;left:0;right:0;bottom:0;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);display:flex;align-items:flex-end;justify-content:space-between;gap:12px;background:linear-gradient(#0000,#000a)}
+#ammo{font-size:15px;color:#cfd8e3;min-width:90px}
+#ammo b{font-size:30px;color:#fff}
+#fire{width:116px;height:116px;border-radius:50%;padding:0;font-size:22px;background:#ff3b3b;box-shadow:0 0 0 6px #ff3b3b55;max-width:none}
+#fire:active{transform:scale(.94)}
+#reload{width:auto;padding:12px 16px;font-size:15px;background:#2a3340;max-width:none}
+#result{background:rgba(0,0,0,.82);z-index:5}
+#result h2{font-size:56px}
+#loading{position:absolute;left:0;right:0;bottom:180px;text-align:center;color:#9fb0c2;font-size:14px;pointer-events:none}
+#quit{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 64px);width:auto;padding:8px 12px;font-size:13px;background:#0008;max-width:none}
+</style>
+</head>
+<body>
+
+<div id="menu" class="screen on">
+  <h1>폰 <span>총싸움</span></h1>
+  <p class="sub">상대를 화면 가운데 조준점에 넣고 쏘세요.<br>5번 맞으면 집니다. 가구 뒤에 숨으면 안 맞아요.</p>
+  <button id="btnHost">방 만들기</button>
+  <button id="btnJoinShow" class="gray">방 들어가기</button>
+  <button id="btnSolo" class="gray">혼자 연습</button>
+  <p id="msg"></p>
+</div>
+
+<div id="hostScr" class="screen" style="background:#05070a">
+  <p class="sub">상대에게 이 번호를 알려 주거나 링크를 보내세요</p>
+  <div class="code" id="hostCode">----</div>
+  <button id="btnShare">링크 보내기</button>
+  <p class="sub" id="hostWait">상대를 기다리는 중...</p>
+  <button class="gray" onclick="location.href=location.pathname">처음으로</button>
+</div>
+
+<div id="joinScr" class="screen" style="background:#05070a">
+  <p class="sub">상대 폰에 보이는 4자리 번호</p>
+  <input id="joinCode" inputmode="numeric" maxlength="4" placeholder="0000">
+  <button id="btnJoin">들어가기</button>
+  <p class="sub" id="joinMsg"></p>
+  <button class="gray" onclick="location.href=location.pathname">처음으로</button>
+</div>
+
+<div id="game">
+  <video id="cam" playsinline muted autoplay></video>
+  <canvas id="overlay"></canvas>
+  <div id="muzzle"></div>
+  <div id="flash"></div>
+  <div id="hud">
+    <div><div class="hp">나</div><div class="hearts" id="myHp"></div></div>
+    <div class="enemy"><div class="hp" id="enemyLabel">상대</div><div class="hearts" id="enHp"></div></div>
+  </div>
+  <button id="quit">나가기</button>
+  <div id="status"></div>
+  <div id="spotted">적 발견!</div>
+  <div id="hitmark">명중!</div>
+  <div id="loading">조준 AI 불러오는 중...</div>
+  <div id="bottom">
+    <div id="ammo"><b id="ammoN">6</b> / 6</div>
+    <button id="reload">재장전</button>
+    <button id="fire">발사</button>
+  </div>
+</div>
+
+<div id="result" class="screen">
+  <h2 id="resTitle">승리</h2>
+  <p class="sub" id="resSub"></p>
+  <button id="btnAgain" class="red">한 판 더</button>
+  <button class="gray" onclick="location.href=location.pathname">처음으로</button>
+</div>
+
+<script type="module">
+import { ObjectDetector, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+const MAX_HP = 5, MAX_AMMO = 6, RELOAD_MS = 1500, FIRE_GAP = 280, INVULN_MS = 900;
+const $ = id => document.getElementById(id);
+const S = { mode:null, hp:MAX_HP, enemyHp:MAX_HP, ammo:MAX_AMMO, reloading:false, lastFire:0, lastHitAt:0,
+  playing:false, conn:null, peer:null, onTarget:false, dets:[], detector:null, again:{me:false,them:false} };
+
+// ---------- 소리 ----------
+let ac = null;
+function audio(){ if(!ac) ac = new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); return ac; }
+function noise(dur, freq, vol){
+  const a = audio(), len = Math.floor(a.sampleRate*dur), buf = a.createBuffer(1,len,a.sampleRate), d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len,2);
+  const src = a.createBufferSource(); src.buffer = buf;
+  const f = a.createBiquadFilter(); f.type='lowpass'; f.frequency.value = freq;
+  const g = a.createGain(); g.gain.value = vol;
+  src.connect(f).connect(g).connect(a.destination); src.start();
+}
+function tone(freq, dur, vol=0.2, type='square'){
+  const a = audio(), o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(vol,a.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+dur);
+  o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+dur);
+}
+const sfx = {
+  shot(){ noise(0.18, 2200, 0.9); },
+  empty(){ tone(180,0.06,0.15); },
+  hit(){ tone(1200,0.07,0.2); setTimeout(()=>tone(1600,0.09,0.2),70); },
+  hurt(){ noise(0.35, 300, 1.0); tone(90,0.3,0.3,'sawtooth'); },
+  spot(){ tone(880,0.06,0.08,'sine'); },
+  reload(){ tone(400,0.05,0.12); setTimeout(()=>tone(600,0.05,0.12),180); },
+  win(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.18,0.18,'triangle'),i*130)); },
+  lose(){ [392,330,262].forEach((f,i)=>setTimeout(()=>tone(f,0.25,0.18,'triangle'),i*180)); },
+  beep(){ tone(660,0.12,0.15,'sine'); }
+};
+const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
+
+// ---------- 화면 ----------
+function show(id){ document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on')); if(id) $(id).classList.add('on'); }
+function hearts(n){ return '❤'.repeat(Math.max(0,n)) + '♡'.repeat(Math.max(0,MAX_HP-n)); }
+function hud(){
+  $('myHp').textContent = hearts(S.hp);
+  $('enHp').textContent = S.mode==='solo' ? '' : hearts(S.enemyHp);
+  $('enemyLabel').textContent = S.mode==='solo' ? '명중 ' + S.soloHits + '회' : '상대';
+  $('ammoN').textContent = S.reloading ? '..' : S.ammo;
+}
+function status(t, ms){ $('status').textContent = t; if(ms) setTimeout(()=>{ if($('status').textContent===t) $('status').textContent=''; }, ms); }
+function pulse(el, ms=350){ el.style.transition='none'; el.style.opacity=1; requestAnimationFrame(()=>{ el.style.transition='opacity '+ms+'ms'; el.style.opacity=0; }); }
+
+// ---------- 카메라, AI ----------
+const video = $('cam'), canvas = $('overlay'), ctx = canvas.getContext('2d');
+async function startCamera(){
+  const st = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720} }, audio:false });
+  video.srcObject = st; await video.play();
+}
+async function loadAI(){
+  const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  const opts = d => ({ baseOptions:{ modelAssetPath:"https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite", delegate:d },
+    scoreThreshold:0.35, maxResults:5, runningMode:"VIDEO", categoryAllowlist:["person"] });
+  try { S.detector = await ObjectDetector.createFromOptions(vision, opts("GPU")); }
+  catch(e){ S.detector = await ObjectDetector.createFromOptions(vision, opts("CPU")); }
+  $('loading').style.display='none';
+}
+function mapBox(b){
+  const vw = video.videoWidth, vh = video.videoHeight, cw = canvas.width, ch = canvas.height;
+  const sc = Math.max(cw/vw, ch/vh), ox = (cw - vw*sc)/2, oy = (ch - vh*sc)/2;
+  return { x: b.originX*sc+ox, y: b.originY*sc+oy, w: b.width*sc, h: b.height*sc };
+}
+let lastT = -1;
+function loop(){
+  const dpr = window.devicePixelRatio||1;
+  if(canvas.width !== innerWidth*dpr){ canvas.width = innerWidth*dpr; canvas.height = innerHeight*dpr; }
+  const cw = canvas.width, ch = canvas.height, cx = cw/2, cy = ch/2;
+  if(S.detector && video.readyState >= 2 && video.currentTime !== lastT){
+    lastT = video.currentTime;
+    try { S.dets = S.detector.detectForVideo(video, performance.now()).detections.map(d=>mapBox(d.boundingBox)); } catch(e){}
+  }
+  // 조준점 안에 사람이 있나: 상자를 가로로 조금 줄여서 판정
+  const on = S.dets.some(b => cx > b.x + b.w*0.15 && cx < b.x + b.w*0.85 && cy > b.y && cy < b.y + b.h);
+  if(on && !S.onTarget && S.playing) sfx.spot();
+  S.onTarget = on;
+  $('spotted').style.opacity = (on && S.playing) ? 1 : 0;
+  ctx.clearRect(0,0,cw,ch);
+  // 사람 테두리 (모서리만)
+  ctx.lineWidth = 3*dpr;
+  for(const b of S.dets){
+    ctx.strokeStyle = on ? 'rgba(255,59,59,.9)' : 'rgba(120,220,255,.7)';
+    const L = Math.min(b.w,b.h)*0.18;
+    [[b.x,b.y,1,1],[b.x+b.w,b.y,-1,1],[b.x,b.y+b.h,1,-1],[b.x+b.w,b.y+b.h,-1,-1]].forEach(([x,y,sx,sy])=>{
+      ctx.beginPath(); ctx.moveTo(x+L*sx,y); ctx.lineTo(x,y); ctx.lineTo(x,y+L*sy); ctx.stroke();
+    });
+  }
+  // 조준점
+  const r = 26*dpr, col = on ? '#ff3b3b' : '#ffffff';
+  ctx.strokeStyle = col; ctx.lineWidth = 2.5*dpr;
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+  [[0,-1],[0,1],[-1,0],[1,0]].forEach(([dx,dy])=>{ ctx.beginPath(); ctx.moveTo(cx+dx*r*0.55,cy+dy*r*0.55); ctx.lineTo(cx+dx*r*1.6,cy+dy*r*1.6); ctx.stroke(); });
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx,cy,3*dpr,0,Math.PI*2); ctx.fill();
+  requestAnimationFrame(loop);
+}
+
+// ---------- 사격 ----------
+function fire(){
+  if(!S.playing) return;
+  const now = Date.now();
+  if(now - S.lastFire < FIRE_GAP || S.reloading) return;
+  if(S.ammo <= 0){ sfx.empty(); reload(); return; }
+  S.lastFire = now; S.ammo--; sfx.shot(); vib(30); pulse($('muzzle'),150);
+  if(S.onTarget){
+    sfx.hit(); pulse($('hitmark'),500);
+    if(S.mode==='solo'){ S.soloHits++; }
+    else send({t:'hit'});
+  }
+  if(S.ammo === 0) reload();
+  hud();
+}
+function reload(){
+  if(S.reloading || S.ammo === MAX_AMMO) return;
+  S.reloading = true; sfx.reload(); hud();
+  setTimeout(()=>{ S.reloading = false; S.ammo = MAX_AMMO; hud(); }, RELOAD_MS);
+}
+function gotHit(){
+  if(!S.playing) return;
+  const now = Date.now();
+  if(now - S.lastHitAt < INVULN_MS) return;
+  S.lastHitAt = now; S.hp--; sfx.hurt(); vib([200,80,200]); pulse($('flash'),500); hud();
+  send({t:'hp', hp:S.hp});
+  if(S.hp <= 0){ send({t:'dead'}); finish(false); }
+}
+function finish(win){
+  if(!S.playing && $('result').classList.contains('on')) return;
+  S.playing = false; S.again = {me:false, them:false};
+  win ? sfx.win() : sfx.lose(); vib(win ? [100,50,100] : 600);
+  $('resTitle').textContent = win ? '승리' : '패배';
+  $('resTitle').style.color = win ? '#ffd84a' : '#ff3b3b';
+  $('resSub').textContent = win ? '상대를 쓰러뜨렸어요' : '5번 맞았어요';
+  $('btnAgain').textContent = '한 판 더'; $('btnAgain').disabled = false;
+  show('result');
+}
+function resetRound(){
+  S.hp = MAX_HP; S.enemyHp = MAX_HP; S.ammo = MAX_AMMO; S.reloading = false; S.soloHits = 0; S.lastHitAt = 0; hud();
+}
+function countdown(){
+  show(null); resetRound(); S.playing = false;
+  let n = 3; status(n); sfx.beep();
+  const iv = setInterval(()=>{ n--; if(n>0){ status(n); sfx.beep(); } else { clearInterval(iv); status('시작!', 800); tone(1046,0.25,0.2,'triangle'); S.playing = true; } }, 1000);
+}
+
+// ---------- 연결 (PeerJS) ----------
+const ICE = { iceServers:[ {urls:'stun:stun.l.google.com:19302'}, {urls:'stun:global.stun.twilio.com:3478'},
+  {urls:'turn:openrelay.metered.ca:80', username:'openrelayproject', credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443', username:'openrelayproject', credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443?transport=tcp', username:'openrelayproject', credential:'openrelayproject'} ] };
+const PREFIX = 'phonegun-jm-';
+function send(o){ try{ S.conn && S.conn.open && S.conn.send(o); }catch(e){} }
+function onData(d){
+  if(d.t==='hit') gotHit();
+  else if(d.t==='hp'){ S.enemyHp = d.hp; hud(); }
+  else if(d.t==='dead') finish(true);
+  else if(d.t==='start') countdown();
+  else if(d.t==='again'){ S.again.them = true; tryAgain(); }
+}
+function wire(conn){
+  S.conn = conn;
+  conn.on('data', onData);
+  conn.on('close', ()=>{ S.playing=false; status('상대 연결이 끊겼어요'); });
+  conn.on('error', ()=>{ status('연결 오류'); });
+}
+function tryAgain(){
+  if(S.again.me && S.again.them){ S.again = {me:false,them:false}; if(S.mode==='host'){ send({t:'start'}); countdown(); } }
+  else if(S.again.me){ $('btnAgain').textContent = '상대를 기다리는 중...'; $('btnAgain').disabled = true; }
+}
+async function enterGame(){
+  audio();
+  $('game').classList.add('on');
+  try { await startCamera(); }
+  catch(e){ alert('카메라를 켤 수 없어요. 브라우저 설정에서 카메라를 허용해 주세요.'); location.href = location.pathname; return false; }
+  requestAnimationFrame(loop);
+  loadAI().catch(e=>{ $('loading').textContent = '조준 AI를 불러오지 못했어요. 새로고침해 주세요.'; });
+  hud();
+  return true;
+}
+
+function host(){
+  audio();
+  const code = String(Math.floor(1000 + Math.random()*9000));
+  $('hostCode').textContent = code; show('hostScr');
+  const peer = new Peer(PREFIX+code, { config:ICE });
+  S.peer = peer;
+  peer.on('error', e=>{ if(e.type==='unavailable-id'){ peer.destroy(); host(); } else $('hostWait').textContent = '서버 연결 오류: ' + e.type; });
+  peer.on('connection', async conn => {
+    if(S.conn){ conn.close(); return; }
+    wire(conn);
+    conn.on('open', async ()=>{
+      S.mode = 'host'; $('hostWait').textContent = '연결됐어요!';
+      if(await enterGame()){ setTimeout(()=>{ send({t:'start'}); countdown(); }, 2500); }
+    });
+  });
+  $('btnShare').onclick = async ()=>{
+    const url = location.origin + location.pathname + '?room=' + code;
+    const text = '폰 총싸움 한 판 하자! 방 번호 ' + code;
+    if(navigator.share){ try{ await navigator.share({title:'폰 총싸움', text, url}); }catch(e){} }
+    else { try{ await navigator.clipboard.writeText(url); alert('링크를 복사했어요'); }catch(e){ prompt('이 링크를 보내세요', url); } }
+  };
+}
+function join(code){
+  audio();
+  if(!/^\d{4}$/.test(code)){ $('joinMsg').textContent = '4자리 번호를 넣어 주세요'; return; }
+  $('joinMsg').textContent = '연결하는 중...';
+  const peer = new Peer({ config:ICE }); S.peer = peer;
+  peer.on('error', e=>{ $('joinMsg').textContent = e.type==='peer-unavailable' ? '그 번호의 방이 없어요' : '연결 오류: ' + e.type; });
+  peer.on('open', ()=>{
+    const conn = peer.connect(PREFIX+code, { reliable:true });
+    wire(conn);
+    const to = setTimeout(()=>{ if(!conn.open) $('joinMsg').textContent = '연결이 안 돼요. 둘 다 같은 와이파이로 다시 해 보세요.'; }, 12000);
+    conn.on('open', async ()=>{ clearTimeout(to); S.mode = 'guest'; await enterGame(); status('곧 시작해요'); });
+  });
+}
+
+// ---------- 버튼 ----------
+$('btnHost').onclick = host;
+$('btnJoinShow').onclick = ()=>{ show('joinScr'); $('joinCode').focus(); };
+$('btnJoin').onclick = ()=> join($('joinCode').value.trim());
+$('btnSolo').onclick = async ()=>{ S.mode = 'solo'; show(null); if(await enterGame()) countdown(); };
+$('fire').addEventListener('touchstart', e=>{ e.preventDefault(); fire(); }, {passive:false});
+$('fire').addEventListener('mousedown', fire);
+$('reload').onclick = reload;
+$('quit').onclick = ()=>{ if(confirm('게임을 나갈까요?')) location.href = location.pathname; };
+$('btnAgain').onclick = ()=>{
+  if(S.mode==='solo'){ countdown(); return; }
+  S.again.me = true; send({t:'again'}); tryAgain();
+};
+const room = new URLSearchParams(location.search).get('room');
+if(room){ show('joinScr'); $('joinCode').value = room; $('joinMsg').textContent = '들어가기를 누르세요'; }
+if(!navigator.mediaDevices || !window.isSecureContext) $('msg').textContent = '이 주소에서는 카메라를 쓸 수 없어요 (https 필요)';
+</script>
+</body>
+</html>
