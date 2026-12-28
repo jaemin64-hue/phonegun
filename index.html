@@ -48,9 +48,12 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:c
 #gunwrap{position:absolute;inset:0;pointer-events:none;z-index:4}
 .gun{position:absolute;bottom:0;transform-origin:50% 100%;display:none}
 .gun.on{display:block}
-#gunRifle{left:25vw;width:95vw;max-width:600px}
+#gunRifle{width:68vh;left:calc(52vw - 28.3vh)}
+.gun img{width:100%;display:block;filter:drop-shadow(0 0 18px #0009)}
+.mfx{position:absolute;width:130px;height:130px;transform:translate(-50%,-50%);pointer-events:none}
+.mfx svg{width:100%;height:100%;opacity:0;display:block}
 #gunPistol{left:50%;margin-left:max(-36vw,-210px);width:min(72vw,420px);bottom:-4vw}
-#mflash{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;opacity:0;pointer-events:none;z-index:5;mix-blend-mode:screen}
+
 .casing{position:absolute;width:6px;height:16px;border-radius:2px;background:linear-gradient(90deg,#8a6a1e,#f2cf6b,#9c7a25);pointer-events:none;z-index:5}
 #bottom{position:absolute;left:0;bottom:0;padding:12px 14px calc(env(safe-area-inset-bottom) + 18px);z-index:7;pointer-events:none}
 #bottom > *{pointer-events:auto}
@@ -106,30 +109,10 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:c
   <div id="white" class="fxlayer"></div>
 
   <div id="gunwrap">
-    <!-- 소총 (오른쪽 아래에서 화면 가운데를 향함) -->
-    <svg id="gunRifle" class="gun on" viewBox="0 0 300 300">
-      <defs>
-        <linearGradient id="rg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b5058"/><stop offset=".45" stop-color="#23262b"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient>
-        <linearGradient id="rg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2c3036"/><stop offset=".5" stop-color="#5c636c"/><stop offset="1" stop-color="#1d2024"/></linearGradient>
-        <linearGradient id="glv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3128"/><stop offset="1" stop-color="#14110e"/></linearGradient>
-      </defs>
-      <polygon points="84,26 101,20 108,40 91,46" fill="#090a0b"/>
-      <polygon points="89,40 103,35 132,116 117,122" fill="#17191c"/>
-      <polygon points="111,66 120,62 124,78 115,82" fill="#0e0f11"/>
-      <polygon points="108,104 148,90 214,252 150,284" fill="url(#rg1)"/>
-      <polygon points="123,96 139,90 199,242 184,249" fill="url(#rg2)"/>
-      <g fill="#0f1113"><rect x="133" y="118" width="12" height="3" transform="rotate(-22 139 119)"/><rect x="142" y="140" width="12" height="3" transform="rotate(-22 148 141)"/><rect x="151" y="162" width="13" height="3" transform="rotate(-22 157 163)"/><rect x="160" y="184" width="13" height="3" transform="rotate(-22 166 185)"/></g>
-      <polygon points="172,196 199,186 213,222 186,232" fill="#1b1e22"/>
-      <polygon points="180,196 192,192 198,206 186,210" fill="#050506"/>
-      <polygon points="150,284 214,252 300,268 300,300 158,300" fill="#121417"/>
-      <polygon points="214,252 262,236 300,250 300,268" fill="#1f2226"/>
-      <rect x="222" y="246" width="26" height="10" rx="2" fill="#3b3f45" transform="rotate(-16 235 251)"/>
-      <ellipse cx="146" cy="214" rx="44" ry="25" transform="rotate(-62 146 214)" fill="url(#glv)"/>
-      <ellipse cx="128" cy="200" rx="14" ry="9" transform="rotate(-50 128 200)" fill="#2a231c"/>
-      <path d="M232 300 C236 268 262 250 300 246 L300 300 Z" fill="url(#glv)"/>
-    </svg>
+    <!-- 소총 -->
+    <div id="gunRifle" class="gun on"><img src="rifle.png" alt=""><div class="mfx" style="left:41.6%;top:43.6%"></div></div>
     <!-- 권총 (두 손으로 쥐고 뒤에서 본 모습) -->
-    <svg id="gunPistol" class="gun" viewBox="0 0 300 300">
+    <div id="gunPistol" class="gun"><svg viewBox="0 0 300 300" style="width:100%;display:block">
       <defs>
         <linearGradient id="pg1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#15171a"/><stop offset=".5" stop-color="#4a4f57"/><stop offset="1" stop-color="#121417"/></linearGradient>
         <linearGradient id="pg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d31"/><stop offset="1" stop-color="#0a0b0c"/></linearGradient>
@@ -147,13 +130,9 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:c
       <path d="M210 300 C220 236 206 188 168 176 L152 232 L160 300 Z" fill="url(#glv2)"/>
       <ellipse cx="128" cy="182" rx="20" ry="11" transform="rotate(-20 128 182)" fill="#2c241d"/>
       <ellipse cx="172" cy="182" rx="20" ry="11" transform="rotate(20 172 182)" fill="#2c241d"/>
-    </svg>
+    </svg><div class="mfx" style="left:50%;top:22%"></div></div>
   </div>
-  <svg id="mflash" viewBox="-50 -50 100 100">
-    <defs><radialGradient id="mf"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#ffd36b"/><stop offset=".7" stop-color="#ff7a1a" stop-opacity=".8"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient></defs>
-    <polygon points="0,-48 7,-12 34,-34 13,-4 48,0 13,5 34,34 7,12 0,48 -7,12 -34,34 -13,5 -48,0 -13,-4 -34,-34 -7,-12" fill="url(#mf)"/>
-    <circle r="16" fill="url(#mf)"/>
-  </svg>
+  <template id="mfTpl"><svg viewBox="-50 -50 100 100"><defs><radialGradient id="mfg"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#ffd36b"/><stop offset=".7" stop-color="#ff7a1a" stop-opacity=".85"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient></defs><polygon points="0,-48 7,-12 34,-34 13,-4 48,0 13,5 34,34 7,12 0,48 -7,12 -34,34 -13,5 -48,0 -13,-4 -34,-34 -7,-12" fill="url(#mfg)"/><circle r="18" fill="url(#mfg)"/></svg></template>
 
   <div id="hud">
     <div class="pl"><div class="lbl">나</div><div class="bar"><div class="fill" id="myBar"></div></div><div class="hpn" id="myHp">100</div></div>
@@ -283,18 +262,13 @@ function shake(px, ms){
   $('world').animate(k,{duration:ms});
 }
 function gunEl(){ return $(W[S.weapon].el); }
-function muzzlePoint(){
-  const r = gunEl().getBoundingClientRect(), sc = r.width/300;
-  return S.weapon==='rifle' ? {x:r.left+94*sc, y:r.top+30*sc} : {x:r.left+150*sc, y:r.top+68*sc};
-}
 function ejectPoint(){
-  const r = gunEl().getBoundingClientRect(), sc = r.width/300;
-  return S.weapon==='rifle' ? {x:r.left+192*sc, y:r.top+200*sc} : {x:r.left+188*sc, y:r.top+100*sc};
+  const r = gunEl().getBoundingClientRect();
+  return S.weapon==='rifle' ? {x:r.left+r.width*0.64, y:r.top+r.height*0.57} : {x:r.left+r.width*0.63, y:r.top+r.height*0.33};
 }
 function muzzleFlash(){
-  const m = $('mflash'), p = muzzlePoint(), s = S.weapon==='rifle' ? 0.8+Math.random()*0.5 : 1+Math.random()*0.4;
-  m.style.left = p.x+'px'; m.style.top = p.y+'px';
-  m.animate([{opacity:1,transform:`rotate(${Math.random()*90}deg) scale(${s})`},{opacity:0,transform:`rotate(${Math.random()*90}deg) scale(${s*1.3})`}],{duration:70});
+  const m = gunEl().querySelector('.mfx svg'), s = S.weapon==='rifle' ? 0.8+Math.random()*0.5 : 1+Math.random()*0.4;
+  if(m) m.animate([{opacity:1,transform:`rotate(${Math.random()*90}deg) scale(${s})`},{opacity:0,transform:`rotate(${Math.random()*90}deg) scale(${s*1.3})`}],{duration:70});
   fade($('bright'), 1, 120);
 }
 function casing(){
@@ -556,6 +530,7 @@ document.addEventListener('contextmenu', e=>e.preventDefault());
 const gameEl = $('game');
 gameEl.addEventListener('touchstart', e=>{ if(e.target.closest('button')) return; down(e); }, {passive:false});
 gameEl.addEventListener('touchend', e=>{ if(e.target.closest('button')) return; up(e); }, {passive:false});
+document.querySelectorAll('.mfx').forEach(m=>m.innerHTML = $('mfTpl').innerHTML);
 const room = new URLSearchParams(location.search).get('room');
 if(room){ show('joinScr'); $('joinCode').value = room; $('joinMsg').textContent = '들어가기를 누르세요'; }
 if(!navigator.mediaDevices || !window.isSecureContext) $('msg').textContent = '이 주소에서는 카메라를 쓸 수 없어요 (https 필요)';
