@@ -48,30 +48,30 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:c
 #gunwrap{position:absolute;inset:0;pointer-events:none;z-index:4}
 .gun{position:absolute;bottom:0;transform-origin:50% 100%;display:none}
 .gun.on{display:block}
-#gunRifle{right:-2vw;width:min(70vw,430px)}
-#gunPistol{left:50%;margin-left:max(-30vw,-170px);width:min(60vw,340px)}
+#gunRifle{left:25vw;width:95vw;max-width:600px}
+#gunPistol{left:50%;margin-left:max(-36vw,-210px);width:min(72vw,420px);bottom:-4vw}
 #mflash{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;opacity:0;pointer-events:none;z-index:5;mix-blend-mode:screen}
 .casing{position:absolute;width:6px;height:16px;border-radius:2px;background:linear-gradient(90deg,#8a6a1e,#f2cf6b,#9c7a25);pointer-events:none;z-index:5}
-#bottom{position:absolute;left:0;right:0;bottom:0;padding:12px 14px calc(env(safe-area-inset-bottom) + 16px);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;z-index:7;pointer-events:none}
+#bottom{position:absolute;left:0;bottom:0;padding:12px 14px calc(env(safe-area-inset-bottom) + 18px);z-index:7;pointer-events:none}
 #bottom > *{pointer-events:auto}
-#left{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#left{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 120px);display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:7;text-align:right}
 #ammo{font-size:14px;color:#e8dcc8;font-weight:700;text-shadow:0 1px 4px #000}
 #ammo b{font-size:34px;color:#fff}
 #wname{font-size:12px;letter-spacing:1px;color:#ffd84a}
 .small{width:auto;padding:10px 14px;font-size:14px;background:#000a;border:1px solid #fff3;max-width:none}
-#fire{width:118px;height:118px;border-radius:50%;padding:0;font-size:20px;background:radial-gradient(circle at 40% 35%,#ef4444,#991b1b);box-shadow:0 0 0 5px #ef444455,0 6px 20px #000a;max-width:none}
+#fire{width:104px;height:104px;opacity:.88;border-radius:50%;padding:0;font-size:20px;background:radial-gradient(circle at 40% 35%,#ef4444,#991b1b);box-shadow:0 0 0 5px #ef444455,0 6px 20px #000a;max-width:none}
 #fire.down{transform:scale(.93)}
 #result{background:rgba(0,0,0,.85)}
 #result h2{font-size:60px;font-weight:900}
 #loading{position:absolute;left:0;right:0;top:calc(50% + 90px);text-align:center;color:#d7cbb8;font-size:13px;pointer-events:none;z-index:6}
-#quit{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 72px);z-index:7}
+#quit{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 72px);z-index:7}
 </style>
 </head>
 <body>
 
 <div id="menu" class="screen on">
   <h1>폰 <span>총싸움</span></h1>
-  <p class="sub">상대를 조준점에 넣고 쏘세요. 머리를 맞히면 두 배.<br>체력 100, 엄폐물 뒤에 숨으면 안 맞아요.<br>소리를 켜고 하세요.</p>
+  <p class="sub">상대를 조준점에 넣고 화면 아무 데나 누르세요. 머리를 맞히면 두 배.<br>체력 100, 엄폐물 뒤에 숨으면 안 맞아요.<br>소리를 켜고 하세요.</p>
   <button id="btnHost">방 만들기</button>
   <button id="btnJoinShow" class="gray">방 들어가기</button>
   <button id="btnSolo" class="gray">혼자 연습</button>
@@ -164,14 +164,12 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:c
   <div id="banner"></div>
   <div id="spotted">적 발견</div>
   <div id="loading">조준 AI 불러오는 중...</div>
-  <div id="bottom">
-    <div id="left">
+  <div id="left">
       <div id="ammo"><div id="wname">소총</div><b id="ammoN">30</b> / <span id="ammoMax">30</span></div>
       <button id="swap" class="small">무기 바꾸기</button>
       <button id="reload" class="small">재장전</button>
-    </div>
-    <button id="fire">발사</button>
   </div>
+  <div id="bottom"><button id="fire">발사</button></div>
 </div>
 
 <div id="result" class="screen">
@@ -555,6 +553,9 @@ $('btnAgain').onclick = ()=>{
   S.again.me = true; send({t:'again'}); tryAgain();
 };
 document.addEventListener('contextmenu', e=>e.preventDefault());
+const gameEl = $('game');
+gameEl.addEventListener('touchstart', e=>{ if(e.target.closest('button')) return; down(e); }, {passive:false});
+gameEl.addEventListener('touchend', e=>{ if(e.target.closest('button')) return; up(e); }, {passive:false});
 const room = new URLSearchParams(location.search).get('room');
 if(room){ show('joinScr'); $('joinCode').value = room; $('joinMsg').textContent = '들어가기를 누르세요'; }
 if(!navigator.mediaDevices || !window.isSecureContext) $('msg').textContent = '이 주소에서는 카메라를 쓸 수 없어요 (https 필요)';
