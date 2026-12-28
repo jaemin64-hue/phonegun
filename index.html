@@ -52,7 +52,6 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:c
 .gun img{width:100%;display:block;filter:drop-shadow(0 0 18px #0009)}
 .mfx{position:absolute;width:130px;height:130px;transform:translate(-50%,-50%);pointer-events:none}
 .mfx svg{width:100%;height:100%;opacity:0;display:block}
-#gunPistol{left:50%;margin-left:max(-36vw,-210px);width:min(72vw,420px);bottom:-4vw}
 
 .casing{position:absolute;width:6px;height:16px;border-radius:2px;background:linear-gradient(90deg,#8a6a1e,#f2cf6b,#9c7a25);pointer-events:none;z-index:5}
 #bottom{position:absolute;left:0;bottom:0;padding:12px 14px calc(env(safe-area-inset-bottom) + 18px);z-index:7;pointer-events:none}
@@ -111,26 +110,6 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:c
   <div id="gunwrap">
     <!-- 소총 -->
     <div id="gunRifle" class="gun on"><img src="rifle.png" alt=""><div class="mfx" style="left:41.6%;top:43.6%"></div></div>
-    <!-- 권총 (두 손으로 쥐고 뒤에서 본 모습) -->
-    <div id="gunPistol" class="gun"><svg viewBox="0 0 300 300" style="width:100%;display:block">
-      <defs>
-        <linearGradient id="pg1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#15171a"/><stop offset=".5" stop-color="#4a4f57"/><stop offset="1" stop-color="#121417"/></linearGradient>
-        <linearGradient id="pg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d31"/><stop offset="1" stop-color="#0a0b0c"/></linearGradient>
-        <linearGradient id="glv2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3128"/><stop offset="1" stop-color="#14110e"/></linearGradient>
-      </defs>
-      <rect x="145" y="66" width="10" height="16" rx="2" fill="#0b0c0d"/>
-      <circle cx="150" cy="70" r="2.2" fill="#ffffff"/>
-      <polygon points="112,84 188,84 198,168 102,168" fill="url(#pg1)"/>
-      <rect x="112" y="74" width="24" height="16" rx="2" fill="#0d0e10"/>
-      <rect x="164" y="74" width="24" height="16" rx="2" fill="#0d0e10"/>
-      <circle cx="124" cy="80" r="2" fill="#fff"/><circle cx="176" cy="80" r="2" fill="#fff"/>
-      <g stroke="#0c0d0f" stroke-width="3"><line x1="108" y1="112" x2="113" y2="160"/><line x1="192" y1="112" x2="187" y2="160"/><line x1="114" y1="112" x2="118" y2="160"/><line x1="186" y1="112" x2="182" y2="160"/></g>
-      <polygon points="104,168 196,168 210,300 90,300" fill="url(#pg2)"/>
-      <path d="M90 300 C82 236 96 190 132 176 L150 230 L140 300 Z" fill="url(#glv2)"/>
-      <path d="M210 300 C220 236 206 188 168 176 L152 232 L160 300 Z" fill="url(#glv2)"/>
-      <ellipse cx="128" cy="182" rx="20" ry="11" transform="rotate(-20 128 182)" fill="#2c241d"/>
-      <ellipse cx="172" cy="182" rx="20" ry="11" transform="rotate(20 172 182)" fill="#2c241d"/>
-    </svg><div class="mfx" style="left:50%;top:22%"></div></div>
   </div>
   <template id="mfTpl"><svg viewBox="-50 -50 100 100"><defs><radialGradient id="mfg"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#ffd36b"/><stop offset=".7" stop-color="#ff7a1a" stop-opacity=".85"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient></defs><polygon points="0,-48 7,-12 34,-34 13,-4 48,0 13,5 34,34 7,12 0,48 -7,12 -34,34 -13,5 -48,0 -13,-4 -34,-34 -7,-12" fill="url(#mfg)"/><circle r="18" fill="url(#mfg)"/></svg></template>
 
@@ -144,8 +123,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:c
   <div id="spotted">적 발견</div>
   <div id="loading">조준 AI 불러오는 중...</div>
   <div id="left">
-      <div id="ammo"><div id="wname">소총</div><b id="ammoN">30</b> / <span id="ammoMax">30</span></div>
-      <button id="swap" class="small">무기 바꾸기</button>
+      <div id="ammo"><div id="wname">연사</div><b id="ammoN">30</b> / <span id="ammoMax">30</span></div>
+      <button id="swap" class="small">연사 / 단발</button>
       <button id="reload" class="small">재장전</button>
   </div>
   <div id="bottom"><button id="fire">발사</button></div>
@@ -163,8 +142,8 @@ import { ObjectDetector, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@m
 
 const MAX_HP = 100;
 const W = {
-  rifle:  { name:'소총', mag:30, gap:100, dmg:9,  head:22, reload:2300, auto:true,  spreadAdd:5, spreadMax:40, el:'gunRifle' },
-  pistol: { name:'권총', mag:12, gap:190, dmg:20, head:45, reload:1600, auto:false, spreadAdd:5, spreadMax:16, el:'gunPistol' }
+  rifle:  { name:'연사', mag:30, gap:100, dmg:9,  head:22, reload:2300, auto:true,  spreadAdd:5, spreadMax:40, el:'gunRifle' },
+  pistol: { name:'단발', mag:30, gap:170, dmg:15, head:34, reload:2300, auto:false, spreadAdd:2, spreadMax:8, el:'gunRifle' }
 };
 const $ = id => document.getElementById(id);
 const S = { mode:null, hp:MAX_HP, enemyHp:MAX_HP, weapon:'rifle', ammo:{rifle:30,pistol:12}, reloading:false, reloadTimer:null,
@@ -250,8 +229,8 @@ function hud(){
   if(S.mode==='solo'){ $('enemyLabel').textContent = '명중'; $('enBarWrap').style.display='none'; $('enHp').textContent = S.soloHits + ' (머리 ' + S.soloHeads + ')'; }
   else { $('enemyLabel').textContent = '상대'; $('enBarWrap').style.display=''; $('enHp').textContent = Math.max(0,S.enemyHp); $('enBar').style.width = Math.max(0,S.enemyHp) + '%'; }
   $('wname').textContent = w.name; $('ammoMax').textContent = w.mag;
-  $('ammoN').textContent = S.reloading ? '..' : S.ammo[S.weapon];
-  $('ammoN').style.color = (!S.reloading && S.ammo[S.weapon] <= Math.ceil(w.mag*0.2)) ? '#f87171' : '#fff';
+  $('ammoN').textContent = S.reloading ? '..' : S.ammo.rifle;
+  $('ammoN').style.color = (!S.reloading && S.ammo.rifle <= Math.ceil(w.mag*0.2)) ? '#f87171' : '#fff';
   $('lowhp').classList.toggle('on', S.playing && S.hp > 0 && S.hp <= 30);
 }
 function status(t, ms){ $('status').textContent = t; if(ms) setTimeout(()=>{ if($('status').textContent===String(t)) $('status').textContent=''; }, ms); }
@@ -264,7 +243,7 @@ function shake(px, ms){
 function gunEl(){ return $(W[S.weapon].el); }
 function ejectPoint(){
   const r = gunEl().getBoundingClientRect();
-  return S.weapon==='rifle' ? {x:r.left+r.width*0.64, y:r.top+r.height*0.57} : {x:r.left+r.width*0.63, y:r.top+r.height*0.33};
+  return {x:r.left+r.width*0.64, y:r.top+r.height*0.57};
 }
 function muzzleFlash(){
   const m = gunEl().querySelector('.mfx svg'), s = S.weapon==='rifle' ? 0.8+Math.random()*0.5 : 1+Math.random()*0.4;
@@ -280,7 +259,7 @@ function casing(){
 function recoil(){
   const g = gunEl();
   if(S.weapon==='rifle') g.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${4+Math.random()*4}px,16px) rotate(${1+Math.random()*2}deg)`,offset:.25},{transform:'translate(0,0) rotate(0)'}],{duration:95});
-  else g.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate(0,26px) rotate(-7deg)',offset:.18},{transform:'translate(0,0) rotate(0)'}],{duration:190,easing:'ease-out'});
+  else g.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate(10px,26px) rotate(4deg)',offset:.2},{transform:'translate(0,0) rotate(0)'}],{duration:170,easing:'ease-out'});
 }
 function blood(n){
   for(let i=0;i<n;i++){
@@ -372,9 +351,9 @@ function fire(){
   const w = W[S.weapon], now = Date.now();
   if(now - S.lastFire < w.gap) return;
   S.lastFire = now;
-  if(S.ammo[S.weapon] <= 0){ sfx.empty(); if(!w.auto || !S.trigger) {} reload(); S.trigger = false; return; }
-  S.ammo[S.weapon]--;
-  sfx.shot(S.weapon); muzzleFlash(); recoil(); casing(); shake(S.weapon==='rifle'?3:5, 120); vib(S.weapon==='rifle'?18:35);
+  if(S.ammo.rifle <= 0){ sfx.empty(); if(!w.auto || !S.trigger) {} reload(); S.trigger = false; return; }
+  S.ammo.rifle--;
+  sfx.shot('rifle'); muzzleFlash(); recoil(); casing(); shake(S.weapon==='rifle'?3:5, 120); vib(S.weapon==='rifle'?18:35);
   const dpr = window.devicePixelRatio||1, cx = canvas.width/2, cy = canvas.height/2;
   const ang = Math.random()*Math.PI*2, rr = Math.random()*S.spread*dpr, px = cx+Math.cos(ang)*rr, py = cy+Math.sin(ang)*rr;
   let hit = null; for(const b of S.dets){ const z = zone(b, px, py); if(z==='head'){ hit='head'; break; } if(z) hit='body'; }
@@ -386,25 +365,24 @@ function fire(){
     if(S.mode==='solo'){ S.soloHits++; if(head) S.soloHeads++; }
     else send({t:'hit', dmg, head});
   }
-  if(S.ammo[S.weapon] === 0) setTimeout(reload, 250);
+  if(S.ammo.rifle === 0) setTimeout(reload, 250);
   hud();
 }
 function reload(){
   const w = W[S.weapon];
-  if(S.reloading || S.ammo[S.weapon] === w.mag || !S.playing) return;
+  if(S.reloading || S.ammo.rifle === w.mag || !S.playing) return;
   S.reloading = true; S.trigger = false; sfx.reload(w.reload); hud();
   const g = gunEl();
   g.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate(0,38%) rotate(14deg)',offset:.2},{transform:'translate(0,38%) rotate(14deg)',offset:.8},{transform:'translate(0,0) rotate(0)'}],{duration:w.reload,easing:'ease-in-out'});
   const wpn = S.weapon;
-  S.reloadTimer = setTimeout(()=>{ S.reloading = false; S.ammo[wpn] = W[wpn].mag; hud(); }, w.reload);
+  S.reloadTimer = setTimeout(()=>{ S.reloading = false; S.ammo.rifle = 30; hud(); }, w.reload);
 }
 function swap(){
   if(!S.playing) return;
   if(S.reloading){ clearTimeout(S.reloadTimer); S.reloading = false; }
   S.trigger = false; S.spread = 0;
-  const old = gunEl(); S.weapon = S.weapon==='rifle' ? 'pistol' : 'rifle'; const nw = gunEl();
-  sfx.swap();
-  old.animate([{transform:'translateY(0)'},{transform:'translateY(100%)'}],{duration:180}).onfinish=()=>{ old.classList.remove('on'); nw.classList.add('on'); nw.animate([{transform:'translateY(100%)'},{transform:'translateY(0)'}],{duration:220,easing:'ease-out'}); };
+  S.weapon = S.weapon==='rifle' ? 'pistol' : 'rifle';
+  sfx.swap(); banner(W[S.weapon].name + ' 모드', '#ffffff');
   hud();
 }
 function gotHit(dmg, head){
